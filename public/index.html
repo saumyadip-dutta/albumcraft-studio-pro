@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AlbumCraft Studio Pro v2 — 36×12" @ 300 DPI Auto Album Designer</title>
+  <title>AlbumCraft Studio Pro v4 — 12×36" 300 DPI Auto Album Software</title>
   <link rel="stylesheet" href="css/studio.css" />
   <script src="https://unpkg.com/ag-psd@22.0.0/dist/bundle.js" defer></script>
 </head>
@@ -12,7 +12,7 @@
     <div class="brand">
       <div class="brand-dot"></div>
       <span>AlbumCraft Studio Pro</span>
-      <span class="badge">v2 • 36×12" 300 DPI</span>
+      <span class="badge">v5 • Fast Preview + 100% Fit</span>
     </div>
     <div class="stats-bar">
       <span>Photos: <b id="statTotal">0</b></span>
@@ -21,31 +21,26 @@
       <span>• <b id="statHV">0H / 0V</b></span>
     </div>
     <div class="top-actions">
-      <input type="file" id="fileInputFallback" multiple accept="image/*" style="display:none" />
-      <input type="file" id="psdInput" multiple accept=".psd" style="display:none" />
-      <input type="file" id="jpgTplInput" multiple accept="image/jpeg,image/png,image/webp" style="display:none" />
-      <button class="btn btn-sm" id="btnToggleLeft" title="Hide/Show Left Panel">◧ Left</button>
-      <button class="btn btn-sm" id="btnToggleRight" title="Hide/Show Right Panel">◨ Right</button>
-      <button class="btn" id="btnLoadFolder">Load Photos</button>
-      <button class="btn btn-info" id="btnImportPsd">Import PSD Sample</button>
-      <button class="btn" id="btnExportPSD">PSD Layers</button>
+      <button class="btn btn-sm" id="btnToggleLeft">◧ Left</button>
+      <button class="btn btn-sm" id="btnToggleRight">◨ Right</button>
       <button class="btn btn-accent" id="btnExportJPG">Export 300 DPI JPG</button>
     </div>
   </header>
 
   <div class="auto-strip">
     <div class="auto-group">
-      <span>Target Sheets:</span>
-      <input type="number" id="inpTargetSheets" class="num-input" min="1" max="60" value="6" />
-      <button class="btn btn-accent" id="btnAutoBuild">⚡ Auto Build Full Album</button>
-      <span class="hint">(Variable 2–8 photos/sheet automatically)</span>
+      <span>Sheets (e.g. 20 = 1 Cover + 1 First + 19 Inner):</span>
+      <input type="number" id="inpTargetSheets" class="num-input" min="2" max="80" value="20" />
+      <label style="display:flex;align-items:center;gap:4px;font-size:11px;color:#93a0b8;cursor:pointer;">
+        <input type="checkbox" id="chkByFolder" /> Build by Folder Order
+      </label>
+      <button class="btn btn-accent" id="btnAutoBuild">⚡ Auto Build Album</button>
     </div>
     <div class="auto-group">
-      <span>Center Fold Safe Gap: <b id="valGutter">2.2%</b></span>
-      <input type="range" id="inpGutter" min="0.8" max="5" step="0.2" value="2.2" style="width:90px;accent-color:#f0b429;" />
-      <button class="btn btn-sm" id="btnAddFrame">+ Frame</button>
-      <button class="btn btn-sm" id="btnRemFrame">- Frame</button>
-      <button class="btn btn-sm" id="btnShuffle">↻ New Layout</button>
+      <button class="btn btn-info btn-sm" id="btnMoreDesigns" disabled>✦ More Designs (12)</button>
+      <button class="btn btn-ok btn-sm" id="btnChangeBg" disabled>🖼 Change Background</button>
+      <span>Fold Gap: <b id="valGutter">2.2%</b></span>
+      <input type="range" id="inpGutter" min="0.8" max="5" step="0.2" value="2.2" style="width:70px;accent-color:#f0b429;" />
     </div>
   </div>
 
@@ -53,155 +48,140 @@
     <aside class="sidebar" id="leftSidebar">
       <div class="tabs">
         <button class="tab active" data-ltab="photos">Photos</button>
-        <button class="tab" data-ltab="templates">Templates / PSD</button>
+        <button class="tab" data-ltab="templates">Templates (PSD/JPG)</button>
+        <button class="tab" data-ltab="bgs">Backgrounds</button>
       </div>
-      <div class="panel-body" id="panelPhotos">
-        <div class="btn-row"><button class="btn btn-sm btn-danger" id="btnClearAllPhotos" style="flex:1">Clear Photos</button><button class="btn btn-sm btn-ok" id="btnImportJpgTpl" style="flex:1">+ JPG Template</button></div>
-        <div class="thumb-controls"><span>Thumb Size</span><input type="range" id="inpThumbSize" min="65" max="180" value="110" /><b id="valThumbSize">110px</b></div>
+
+      <div class="panel-body" id="lPanel_photos">
+        <input type="file" id="photoInput" multiple accept="image/*" style="display:none" />
+        <div class="btn-row">
+          <button class="btn btn-sm btn-accent" id="btnAddJpg" style="flex:1">+ Add JPG</button>
+          <button class="btn btn-sm btn-danger" id="btnClearPhotos" style="flex:1">Clear Photos</button>
+          <button class="btn btn-sm" id="btnNewFolder">+ Folder</button>
+        </div>
+        <div class="folder-bar" id="folderBar"></div>
+        <div class="thumb-controls"><span>Thumb Size</span><input type="range" id="inpThumbSize" min="60" max="170" value="96" /><b id="valThumbSize">96px</b></div>
         <div class="photo-grid" id="photoGrid"></div>
       </div>
-      <div class="panel-body" id="panelTemplates" style="display:none">
-        <p class="hint" style="margin-top:0">Import your own <b>.psd</b> sample files to turn them into reusable auto-templates. Blue border = your PSD.</p>
-        <div class="btn-row"><button class="btn btn-sm" id="btnExportTpls" style="flex:1">Save Library</button><button class="btn btn-sm" id="btnImportTpls" style="flex:1">Load Library</button><input type="file" id="tplLibInput" accept=".json" style="display:none"/></div>
-        <div class="tpl-grid" id="templateGrid"></div>
+
+      <div class="panel-body" id="lPanel_templates" style="display:none">
+        <p class="hint" style="margin-top:0">Duplicate PSD layouts are <b>automatically blocked</b>. Next album avoids repeating last album's templates!</p>
+        <input type="file" id="inpPsdSheets" multiple accept=".psd,.jpg,.jpeg,.png,.webp" style="display:none" />
+        <input type="file" id="inpPsdFirst" multiple accept=".psd,.jpg,.jpeg,.png,.webp" style="display:none" />
+        <input type="file" id="inpPsdCover" multiple accept=".psd,.jpg,.jpeg,.png,.webp" style="display:none" />
+
+        <div class="tpl-section-title"><span>1. Sheets Template (12×36)</span><button class="btn btn-sm btn-info" id="btnPsdSheets">+ Upload PSD / JPG</button></div>
+        <div class="tpl-grid" id="tplListSheets"></div>
+
+        <div class="tpl-section-title"><span>2. First Page (12×18 × 2)</span><button class="btn btn-sm btn-info" id="btnPsdFirst">+ Upload PSD / JPG</button></div>
+        <div class="tpl-grid" id="tplListFirst"></div>
+
+        <div class="tpl-section-title"><span>3. Cover Template</span><button class="btn btn-sm btn-info" id="btnPsdCover">+ Upload PSD / JPG</button></div>
+        <div class="tpl-grid" id="tplListCover"></div>
+      </div>
+
+      <div class="panel-body" id="lPanel_bgs" style="display:none">
+        <input type="file" id="inpBg" multiple accept="image/jpeg,image/png,image/webp" style="display:none" />
+        <button class="btn btn-sm btn-ok" id="btnAddBg" style="width:100%;margin-bottom:8px;">+ Save Background JPG</button>
+        <div class="bg-grid" id="bgGrid"></div>
       </div>
     </aside>
 
     <section class="stage">
       <div class="canvas-meta">
-        <strong id="spreadTitle">Sheet 01</strong>
-        <span>Center crease safe zone active • Scroll on photo to zoom</span>
+        <strong id="spreadTitle">Blank Workspace</strong>
+        <span>Click any photo on the sheet to edit Light, Contrast, White Balance & Shape</span>
       </div>
+      <div class="swap-banner" id="swapBanner"><span id="swapText">Swap ready!</span><button class="btn btn-sm btn-danger" id="btnCancelSwap">Cancel</button></div>
       <div class="spread-wrapper" id="spreadCanvas"></div>
       <div class="floating-toolbar" id="floatingToolbar">
         <button class="btn btn-sm" id="ftZoomIn">Zoom +</button>
         <button class="btn btn-sm" id="ftZoomOut">Zoom -</button>
         <button class="btn btn-sm" id="ftRotate">Rotate 90°</button>
         <button class="btn btn-sm" id="ftFlip">Flip</button>
-        <button class="btn btn-sm" id="ftSwap">Swap</button>
-        <button class="btn btn-sm btn-danger" id="ftClear">Clear</button>
+        <button class="btn btn-sm btn-info" id="ftSwap">⇄ Swap</button>
+        <button class="btn btn-sm btn-danger" id="ftClear">Clear Photo</button>
       </div>
     </section>
 
     <aside class="sidebar right" id="rightSidebar">
       <div class="tabs">
-        <button class="tab active" data-rtab="frame">Frame & Photo</button>
-        <button class="tab" data-rtab="fx">Effects & Text</button>
+        <button class="tab active" data-rtab="edit">Photo Edit</button>
+        <button class="tab" data-rtab="layers">Layers</button>
       </div>
-      <div class="panel-body" id="rPanelFrame">
-        <div class="prop-group">
-          <div class="prop-label"><span>Fit Mode</span></div>
-          <select class="prop-select" id="inpFit">
-            <option value="cover">Cover (Fill Frame)</option>
-            <option value="contain">Contain (Full Photo Inside)</option>
-          </select>
+
+      <div class="panel-body" id="rPanel_edit">
+        <div id="photoEditEmpty" class="hint" style="text-align:center;padding:30px 10px;">
+          <b>No photo selected</b><br><br>Click any photo frame on the canvas to show Light, Contrast, White Balance, Round/Arch Shape & Dissolve controls.
         </div>
-        <div class="prop-group">
-          <div class="prop-label"><span>Zoom</span></div>
-          <input type="range" class="prop-input" id="inpZoom" min="0.5" max="3.5" step="0.05" value="1" />
-          <div class="grid-2">
-            <div><div class="prop-label"><span>Pan X</span></div><input type="range" class="prop-input" id="inpPanX" min="-50" max="50" value="0" /></div>
-            <div><div class="prop-label"><span>Pan Y</span></div><input type="range" class="prop-input" id="inpPanY" min="-50" max="50" value="0" /></div>
+        <div id="photoEditControls" style="display:none">
+          <div class="prop-group">
+            <div class="prop-label"><span>Light / Brightness</span></div>
+            <input type="range" class="prop-input" id="inpBright" min="50" max="160" value="100" />
+            <div class="prop-label"><span>Contrast</span></div>
+            <input type="range" class="prop-input" id="inpContrast" min="50" max="160" value="100" />
+            <div class="prop-label"><span>White Balance (Cool ↔ Warm)</span></div>
+            <input type="range" class="prop-input" id="inpWB" min="-45" max="45" value="0" />
+            <div class="prop-label"><span>Saturation</span></div>
+            <input type="range" class="prop-input" id="inpSat" min="0" max="200" value="100" />
           </div>
-          <div class="prop-label"><span>Rotate</span></div>
-          <input type="range" class="prop-input" id="inpRotate" min="0" max="360" value="0" />
-        </div>
-        <div class="prop-group">
-          <div class="prop-label"><span>Frame Size (W% / H%)</span></div>
-          <div class="grid-2">
-            <input type="range" class="prop-input" id="inpFrameW" min="10" max="47" value="25" />
-            <input type="range" class="prop-input" id="inpFrameH" min="15" max="94" value="40" />
+          <div class="prop-group">
+            <div class="prop-label"><span>Fit Mode</span></div>
+            <select class="prop-select" id="inpFit">
+              <option value="cover">Cover (Fill Frame)</option>
+              <option value="contain">Contain (Full Inside)</option>
+            </select>
+            <div class="prop-label" style="margin-top:6px"><span>Zoom</span></div>
+            <input type="range" class="prop-input" id="inpZoom" min="0.5" max="3.5" step="0.05" value="1" />
           </div>
-                  <div class="prop-group">
-          <div class="prop-label"><span>Frame Shape (Round / Arch / etc.)</span></div>
-          <select class="prop-select" id="inpShape">
-            <option value="rect">Rectangle / Rounded</option>
-            <option value="round">Round / Circle Frame</option>
-            <option value="oval">Oval / Ellipse</option>
-            <option value="arch">Wedding Arch</option>
-            <option value="diamond">Diamond</option>
-          </select>
-          <div class="prop-label" style="margin-top:6px"><span>Edge Dissolve / Feather</span><b id="valDissolve">0%</b></div>
-          <input type="range" class="prop-input" id="inpDissolve" min="0" max="42" value="0" />
-        </div>
-          <div class="prop-label"><span>Corner Radius</span></div>
-          <input type="range" class="prop-input" id="inpRadius" min="0" max="40" value="6" />
-          <div class="grid-2" style="align-items:center">
-            <div><div class="prop-label"><span>Border</span></div><input type="range" class="prop-input" id="inpBorderW" min="0" max="12" value="2" /></div>
-            <div><div class="prop-label"><span>Color</span></div><input type="color" id="inpBorderC" value="#ffffff" style="width:100%;height:26px;border:none;background:none;" /></div>
+          <div class="prop-group">
+            <div class="prop-label"><span>Frame Shape</span></div>
+            <select class="prop-select" id="inpShape">
+              <option value="rect">Rectangle</option>
+              <option value="round">Round / Circle</option>
+              <option value="oval">Oval</option>
+              <option value="arch">Wedding Arch</option>
+              <option value="diamond">Diamond</option>
+            </select>
+            <div class="prop-label" style="margin-top:6px"><span>Edge Dissolve / Feather</span></div>
+            <input type="range" class="prop-input" id="inpDissolve" min="0" max="42" value="0" />
+            <div class="grid-2" style="margin-top:6px;align-items:center">
+              <div><div class="prop-label"><span>Border</span></div><input type="range" class="prop-input" id="inpBorderW" min="0" max="12" value="3" /></div>
+              <div><div class="prop-label"><span>Color</span></div><input type="color" id="inpBorderC" value="#ffffff" style="width:100%;height:26px;border:none;background:none;" /></div>
+            </div>
           </div>
-          <div class="prop-label"><span>Drop Shadow</span></div>
-          <input type="range" class="prop-input" id="inpShadow" min="0" max="24" value="10" />
-        </div>
-        <div class="prop-group">
-          <div class="prop-label"><span>Color Grading</span></div>
-          <div class="prop-label"><span>Brightness</span></div>
-          <input type="range" class="prop-input" id="inpBright" min="50" max="160" value="100" />
-          <div class="prop-label"><span>Contrast</span></div>
-          <input type="range" class="prop-input" id="inpContrast" min="50" max="160" value="100" />
-          <div class="prop-label"><span>Saturation</span></div>
-          <input type="range" class="prop-input" id="inpSat" min="0" max="200" value="100" />
-          <div class="prop-label"><span>Warmth / Sepia</span></div>
-          <input type="range" class="prop-input" id="inpSepia" min="0" max="100" value="0" />
         </div>
       </div>
 
-      <div class="panel-body" id="rPanelFx" style="display:none">
-        <div class="prop-group">
-          <div class="prop-label"><span>Light Leak Overlay</span></div>
-          <select class="prop-select" id="inpLeak">
-            <option value="none">None</option>
-            <option value="warm-gold">Warm Gold Leak</option>
-            <option value="sunset-rose">Sunset Rose Leak</option>
-            <option value="bokeh">Golden Bokeh Flare</option>
-            <option value="vintage">Vintage Film Glow</option>
-          </select>
-          <div class="prop-label"><span>Leak Opacity</span></div>
-          <input type="range" class="prop-input" id="inpLeakOp" min="0" max="0.7" step="0.02" value="0.25" />
-        </div>
-        <div class="prop-group">
-          <div class="prop-label"><span>Color Brush / Edge Stroke</span></div>
-          <select class="prop-select" id="inpBrush">
-            <option value="none">None</option>
-            <option value="gold-stroke">Gold Brush Side Stroke</option>
-            <option value="rose-stroke">Rose Brush Top/Bottom</option>
-            <option value="soft-border">Soft White Matting Border</option>
-          </select>
-          <div class="prop-label"><span>Brush Strength</span></div>
-          <input type="range" class="prop-input" id="inpBrushOp" min="0" max="0.7" step="0.02" value="0.2" />
-        </div>
-        <div class="prop-group">
-          <div class="prop-label"><span>Vignette</span></div>
-          <input type="range" class="prop-input" id="inpVignette" min="0" max="0.75" step="0.03" value="0.25" />
-        </div>
-        <div class="prop-group">
-          <div class="prop-label"><span>Title / Couple Name</span></div>
-          <input type="text" class="prop-text" id="inpTitle" placeholder="e.g. ROYAL WEDDING" style="margin-bottom:6px" />
-          <input type="text" class="prop-text" id="inpSubtitle" placeholder="e.g. MEMORIES FOREVER" />
-        </div>
-        <div class="prop-group">
-          <div class="prop-label"><span>Spread Background</span></div>
-          <div class="swatch-row">
-            <div class="swatch" data-color="#161922" style="background:#161922"></div>
-            <div class="swatch" data-color="#090a0d" style="background:#090a0d"></div>
-            <div class="swatch" data-color="#2b1a22" style="background:#2b1a22"></div>
-            <div class="swatch" data-color="#19282f" style="background:#19282f"></div>
-            <div class="swatch" data-color="#f5efe6" style="background:#f5efe6"></div>
-            <div class="swatch" data-color="#d8c3a5" style="background:#d8c3a5"></div>
-          </div>
-        </div>
+      <div class="panel-body" id="rPanel_layers" style="display:none">
+        <p class="hint" style="margin-top:0">Reorder layers Up (▲) / Down (▼) or Delete (🗑). Top layer renders in front.</p>
+        <div id="layerList"></div>
       </div>
     </aside>
   </main>
 
   <footer class="bottom-bar" id="bottomStrip"></footer>
+
+  <div class="modal-backdrop" id="moreDesignsModal">
+    <div class="modal">
+      <div class="modal-head"><h2>More Designs (Same Photos — 12 Layouts)</h2><button class="btn" id="btnCloseMore">Close</button></div>
+      <div class="var-grid" id="varGrid"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="bgModal">
+    <div class="modal">
+      <div class="modal-head"><h2>Change Background (Photos Untouched)</h2><button class="btn" id="btnCloseBg">Close</button></div>
+      <div class="bg-grid" id="bgModalGrid" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr));"></div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script src="js/templates.js"></script>
   <script src="js/local-storage.js"></script>
   <script src="js/psd-importer.js"></script>
   <script src="js/jpg-template-ai.js"></script>
-  <script src="js/auto-sync.js"></script>
   <script src="js/export-engine.js"></script>
   <script src="js/app.js"></script>
 </body>

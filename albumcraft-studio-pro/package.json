@@ -1,0 +1,30 @@
+{
+  "name": "albumcraft-studio-pro",
+  "version": "1.0.0",
+  "description": "Automatic 36x12 inch (300 DPI) Wedding Album Design Web Software with Admin/User approval, Local HDD storage, Auto-Sync H/V matching, and JPG/PSD export.",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js",
+    "check": "node --check server/server.js && node --check server/db.js"
+  },
+  "keywords": [
+    "wedding-album",
+    "album-design",
+    "300-dpi",
+    "psd-export",
+    "express"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.0",
+    "cors": "^2.8.5",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2",
+    "dotenv": "^16.4.5"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

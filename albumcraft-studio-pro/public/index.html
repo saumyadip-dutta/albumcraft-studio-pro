@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AlbumCraft Studio Pro — 36×12" @ 300 DPI Wedding Album Designer</title>
+  <link rel="stylesheet" href="css/studio.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <span>AlbumCraft Studio Pro</span>
+      <span class="badge">36×12" • 300 DPI</span>
+    </div>
+    <div class="top-actions">
+      <span class="session-pill" id="sessionTimer">Session 00:00</span>
+      <input type="file" id="fileInputFallback" multiple accept="image/*" style="display:none" />
+      <button class="btn" id="btnLoadFolder">Load Local HDD</button>
+      <button class="btn" id="btnAutoSync">Auto-Sync H/V</button>
+      <button class="btn" id="btnAdmin">Admin Panel</button>
+      <button class="btn" id="btnExportPSD">Export PSD Layers</button>
+      <button class="btn btn-accent" id="btnExportJPG">Export 300 DPI JPG</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="sidebar">
+      <div class="tabs">
+        <button class="tab active" data-tab="photos">Photos (<span id="photoCount">0</span>)</button>
+        <button class="tab" data-tab="templates">Templates (32)</button>
+      </div>
+      <div class="panel-body" id="panelPhotos">
+        <div class="photo-grid" id="photoGrid"></div>
+      </div>
+      <div class="panel-body" id="panelTemplates" style="display:none">
+        <div class="tpl-grid" id="templateGrid"></div>
+      </div>
+    </aside>
+
+    <section class="stage">
+      <div class="canvas-meta">
+        <strong id="spreadTitle">Spread 01</strong>
+        <span>Canvas: 10,800 × 3,600 px (3:1 preview)</span>
+      </div>
+      <div class="spread-wrapper" id="spreadCanvas"></div>
+
+      <div class="floating-toolbar" id="floatingToolbar">
+        <button class="btn" id="ftZoomIn">Zoom +</button>
+        <button class="btn" id="ftZoomOut">Zoom -</button>
+        <button class="btn" id="ftRotate">Rotate 90°</button>
+        <button class="btn" id="ftSwap">Swap</button>
+        <button class="btn btn-danger" id="ftClear">Clear</button>
+      </div>
+    </section>
+
+    <aside class="sidebar right">
+      <div class="tabs"><button class="tab active">Inspector</button></div>
+      <div class="panel-body">
+        <div class="prop-group">
+          <div class="prop-label"><span>Zoom</span></div>
+          <input type="range" class="prop-input" id="inpZoom" min="0.5" max="3" step="0.05" value="1" />
+        </div>
+        <div class="prop-group">
+          <div class="prop-label"><span>Pan X</span></div>
+          <input type="range" class="prop-input" id="inpPanX" min="-50" max="50" step="1" value="0" />
+        </div>
+        <div class="prop-group">
+          <div class="prop-label"><span>Pan Y</span></div>
+          <input type="range" class="prop-input" id="inpPanY" min="-50" max="50" step="1" value="0" />
+        </div>
+        <div class="prop-group">
+          <div class="prop-label"><span>Rotate</span></div>
+          <input type="range" class="prop-input" id="inpRotate" min="0" max="360" step="1" value="0" />
+        </div>
+        <div class="prop-group">
+          <div class="prop-label"><span>Opacity</span></div>
+          <input type="range" class="prop-input" id="inpOpacity" min="0.1" max="1" step="0.05" value="1" />
+        </div>
+        <div class="prop-group">
+          <div class="prop-label"><span>Corner Radius</span></div>
+          <input type="range" class="prop-input" id="inpRadius" min="0" max="48" step="2" value="0" />
+        </div>
+        <div class="prop-group">
+          <div class="prop-label"><span>Blend Mode</span></div>
+          <select id="inpBlend" style="width:100%;padding:6px;background:#0c0e13;color:#eef1f7;border:1px solid #2a3244;border-radius:6px;">
+            <option value="normal">Normal</option>
+            <option value="multiply">Multiply</option>
+            <option value="screen">Screen</option>
+            <option value="overlay">Overlay</option>
+            <option value="soft-light">Soft Light</option>
+          </select>
+        </div>
+        <div class="prop-group">
+          <div class="prop-label"><span>Spread Background</span></div>
+          <div class="swatch-row">
+            <div class="swatch" data-color="#161922" style="background:#161922"></div>
+            <div class="swatch" data-color="#0a0a0c" style="background:#0a0a0c"></div>
+            <div class="swatch" data-color="#2c1d24" style="background:#2c1d24"></div>
+            <div class="swatch" data-color="#1f292e" style="background:#1f292e"></div>
+            <div class="swatch" data-color="#f5efe6" style="background:#f5efe6"></div>
+            <div class="swatch" data-color="#d8c3a5" style="background:#d8c3a5"></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="bottom-bar" id="bottomStrip"></footer>
+
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2>Admin Approval & Session Panel</h2>
+        <button class="btn" id="btnCloseAdmin">Close</button>
+      </div>
+      <p id="adminApiNote" style="font-size:12px;color:#98a2b8;margin-top:0;"></p>
+      <table>
+        <thead><tr><th>Name</th><th>Email</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="adminUsersBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script src="js/templates.js"></script>
+  <script src="js/local-storage.js"></script>
+  <script src="js/auto-sync.js"></script>
+  <script src="js/export-engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
